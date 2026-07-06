@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fauji Fire Ultimate Panel</title>
+    <style>
+        /* Cyberpunk Fluid Design System - Absolute Fixed Dimensions */
+        * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: 'Segoe UI', Roboto, sans-serif; }
+        
+        body { 
+            background-color: transparent; 
+            color: #c5c6c7; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            width: 100vw;
+            overflow: hidden;
+        }
+        
+        /* Fixed Center Panel Constraints */
+        .main-wrapper { 
+            width: 360px; 
+            height: 480px;
+            background: #1f2833; 
+            border: 2px solid #66fcf1; 
+            border-radius: 16px; 
+            padding: 20px; 
+            box-shadow: 0 0 30px rgba(102, 252, 241, 0.3); 
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .app-header { text-align: center; margin-bottom: 15px; border-bottom: 1px solid rgba(102, 252, 241, 0.1); padding-bottom: 10px; }
+        .app-header h1 { font-size: 20px; color: #66fcf1; text-shadow: 0 0 10px rgba(102, 252, 241, 0.4); letter-spacing: 1px; }
+        .app-header p { font-size: 11px; color: #45f3ff; margin-top: 4px; font-weight: bold; }
+
+        /* Screen Controller System */
+        .screen { display: none; height: 100%; flex-direction: column; justify-content: space-between; animation: fadeIn 0.3s ease-in-out; }
+        .active-screen { display: flex; }
+
+        /* Components Fields */
+        .input-field { width: 100%; padding: 12px; background: #0b0c10; border: 1px solid #45f3ff; border-radius: 8px; color: #fff; text-align: center; font-size: 14px; letter-spacing: 1px; outline: none; margin-bottom: 12px; }
+        .input-field:focus { box-shadow: 0 0 15px rgba(69, 243, 255, 0.4); border-color: #66fcf1; }
+
+        .notice-container { background: #0b0c10; padding: 12px; border-radius: 8px; font-size: 12px; color: #a0aec0; text-align: left; margin-bottom: 15px; border-left: 3px solid #ff0055; line-height: 1.4; height: 110px; overflow-y: auto; }
+        .page-badge { display: inline-block; padding: 4px 10px; background: #ff0055; font-size: 11px; font-weight: bold; border-radius: 4px; margin-bottom: 10px; text-align: center;}
+
+        /* Custom Button Matrices */
+        .btn { width: 100%; border: none; color: #fff; padding: 12px; font-size: 13px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; text-transform: uppercase; margin-bottom: 8px; }
+        .btn-cyan { background: linear-gradient(90deg, #45f3ff, #1f2833); border: 1px solid #66fcf1; }
+        .btn-pink { background: linear-gradient(90deg, #ff0055, #70002c); }
+        .btn-inject { background: #0b0c10; border: 1px solid #45f3ff; color: #45f3ff; }
+        .btn-injected { background: #00ff66 !important; color: #0b0c10 !important; font-weight: 900; box-shadow: 0 0 15px rgba(0, 255, 102, 0.4); }
+        .btn:disabled { background: #2d3748 !important; color: #718096 !important; border: none; cursor: not-allowed; box-shadow: none; }
+
+        /* 8-Pages Navigation Elements */
+        .nav-header { display: flex; justify-content: space-between; align-items: center; background: #0b0c10; padding: 8px 12px; border-radius: 6px; margin-bottom: 10px; }
+        .nav-title { font-size: 13px; font-weight: bold; color: #66fcf1; }
+        .page-counter { font-size: 11px; color: #a9a9a9; }
+        
+        .page-container { background: #151a21; border-radius: 8px; padding: 12px; border: 1px solid rgba(255,255,255,0.05); height: 160px; position: relative; }
+        .lock-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(11, 12, 16, 0.95); border-radius: 8px; display: flex; flex-direction: column; justify-content: center; align-items: center; color: #ff0055; font-weight: bold; font-size: 13px; z-index: 5; border: 1px dashed #ff0055; text-align: center; padding: 10px; }
+        .lock-overlay p { margin-top: 5px; font-size: 11px; color: #8a8f9d; font-weight: normal; }
+
+        .feature-details h3 { font-size: 15px; color: #fff; margin-bottom: 4px; }
+        .feature-details p { font-size: 11px; color: #8a8f9d; line-height: 1.4; }
+        .footer-nav { display: flex; gap: 8px; margin-top: auto; }
+
+        /* Spinner Loader Component */
+        .spinner { display: none; width: 35px; height: 35px; border: 3px solid rgba(69, 243, 255, 0.2); border-top-color: #45f3ff; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 20px auto; }
+        .key-display { display: none; font-size: 16px; font-weight: bold; color: #00ff66; background: #0b0c10; padding: 12px; border-radius: 6px; letter-spacing: 1.5px; margin: 15px 0; border: 1px dashed #00ff66; text-align: center; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <div class="app-header">
+        <h1 id="main-title-node">FAUJI FIRE LAUNCHER</h1>
+        <p id="system-status-indicator">DEVICE RECOGNITION: SECURE</p>
+    </div>
+
+    <!-- MODULE 1: LOGIN BOX SCREEN -->
+    <div id="screen-login" class="screen active-screen">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; justify-content: center;">
+            <input type="text" id="access-key-input" class="input-field" placeholder="ENTER SYSTEM KEY INJECTOR">
+            <button class="btn btn-cyan" onclick="verifyLauncherKey()">ACTIVATE MAIN DASHBOARD</button>
+        </div>
+        <button class="btn btn-pink" onclick="switchToVerification()">GET VERIFICATION KEY</button>
+    </div>
+
+    <!-- MODULE 2: MOVEGAMES STYLE 8-PAGE VERIFICATION SYSTEM -->
+    <div id="screen-verify-flow" class="screen">
+        <div style="text-align: center;">
+            <div class="page-badge" id="verify-badge-count">VERIFICATION GATEWAY: 1 / 8</div>
+            <div class="notice-container" id="verify-notice-text">
+                Notice: MoveGames.net protection routing initialized. You must process all 8 sequence layers token structures safely to generate the activation parameter.
+            </div>
+            <div class="spinner" id="verify-loader-spinner"></div>
+            <div class="key-display" id="verify-final-key-box">VIP-FAUJI-FIRE-2026</div>
+        </div>
+        
+        <div id="verify-footer-controls" style="margin-top: auto;">
+            <button class="btn btn-cyan" id="verify-action-btn" onclick="executeVerificationStep()">VERIFY CHECKPOINT</button>
+            <div class="footer-nav" id="verify-success-group" style="display: none;">
+                <button class="btn btn-pink" onclick="copyGeneratedKey()">COPY KEY</button>
+                <button class="btn btn-cyan" onclick="switchToLogin()">BACK HOME</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODULE 3: MAIN 8-PAGE INJECTOR DASHBOARD -->
+    <div id="screen-dashboard" class="screen">
+        <div class="nav-header">
+            <span class="nav-title" id="display-page-title">Module Structure</span>
+            <span class="page-counter" id="display-page-count">1 / 8</span>
+        </div>
+
+        <div class="page-container">
+            <div id="page-lock-layer" class="lock-overlay" style="display: none;">
+                <span>🔒 SEQUENCE BLOCKED</span>
+                <p>You must load and execute the previous payload parameter before unlocking this menu layer.</p>
+            </div>
+
+            <div class="feature-details">
+                <h3 id="feature-name-node">Feature Title</h3>
+                <p id="feature-desc-node">Feature configuration metadata parameters loaded inside the environment layer safely.</p>
+            </div>
+        </div>
+
+        <button id="action-inject-toggle" class="btn btn-inject" style="margin-top: 15px;" onclick="toggleModuleState()">INJECT TARGET COMPONENT</button>
+
+        <div class="footer-nav">
+            <button class="btn btn-cyan" id="btn-nav-prev" onclick="changeDashboardPage(-1)">PREV</button>
+            <button class="btn btn-cyan" id="btn-nav-next" onclick="changeDashboardPage(1)">NEXT</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 8-Pages Functional Matrix definitions
+    const dashboardModules = [
+        { title: "Layer 01: System Core", name: "Anti-Cheat Bypass Configuration", desc: "Isolates the game process structure using Shizuku variables to safely overwrite environment detection properties." },
+        { title: "Layer 02: Sensitivity", name: "Touch Response Scale Mod", desc: "Injects raw float value properties directly inside the localized configurations to maximize touch recognition speeds." },
+        { title: "Layer 03: Frame Buffers", name: "90 FPS Rendering Patch", desc: "Forces hardware thread profiles to stabilize processing overhead during high graphic asset loading states." },
+        { title: "Layer 04: Data Purge", name: "Active Logging Sync Block", desc: "Instantly deletes operational logs and runtime crash outputs from the device directory structures." },
+        { title: "Layer 05: Aim Registry", name: "Crosshair Vector Alignment", desc: "Modifies standard memory calculation parameters to position framework structures closer to targets." },
+        { title: "Layer 06: Stabilization", name: "Weapon Recoil Compensation", desc: "Alters dynamic setup variables inside assets to decrease coefficient drift parameters linearly." },
+        { title: "Layer 07: Ping Stability", name: "Network Packet Optimization", desc: "Filters connection payload sizes to maintain constant transmission cycles and prevent delays." },
+        { title: "Layer 08: Visual Layout", name: "iPad View Rendering Patch", desc: "Adjusts dynamic field-of-view data directly inside layout profiles for enhanced wide-angle visibility." }
+    ];
+
+    // State Variables
+    let currentVerifyPage = 1;
+    let currentDashboardIdx = 0;
+    let injectionProgressArray = [false, false, false, false, false, false, false, false];
+
+    // SCREEN TRANSITIONS
+    function switchToVerification() {
+        document.getElementById("screen-login").style.display = "none";
+        document.getElementById("screen-verify-flow").style.display = "flex";
+        resetVerificationFlow();
+    }
+
+    function switchToLogin() {
+        document.getElementById("screen-verify-flow").style.display = "none";
+        document.getElementById("screen-login").style.display = "flex";
+    }
+
+    // 8-PAGE VERIFICATION SYSTEM PROCESSOR
+    function resetVerificationFlow() {
+        currentVerifyPage = 1;
+        document.getElementById("verify-badge-count").innerText = "VERIFICATION GATEWAY: 1 / 8";
+        document.getElementById("verify-notice-text").innerText = "Notice: MoveGames.net protection routing initialized. You must process all 8 sequence layers token structures safely to generate the activation parameter.";
+        document.getElementById("verify-action-btn").style.display = "block";
+        document.getElementById("verify-action-btn").innerText = "VERIFY CHECKPOINT";
+        document.getElementById("verify-final-key-box").style.display = "none";
+        document.getElementById("verify-success-group").style.display = "none";
+    }
+
+    function executeVerificationStep() {
+        let actionBtn = document.getElementById("verify-action-btn");
+        let spinner = document.getElementById("verify-loader-spinner");
+        let noticeBox = document.getElementById("verify-notice-text");
+
+        actionBtn.style.display = "none";
+        spinner.style.display = "block";
+        noticeBox.innerText = `Establishing temporary server tokens for checkpoint #${currentVerifyPage}. Please wait for parameter responses...`;
+
+        // 2.5 Seconds Simulation Processing
+        setTimeout(() => {
+            spinner.style.display = "none";
+            actionBtn.style.display = "block";
+
+            if (currentVerifyPage < 8) {
+                currentVerifyPage++;
+                document.getElementById("verify-badge-count").innerText = `VERIFICATION GATEWAY: ${currentVerifyPage} / 8`;
+                noticeBox.innerText = `Checkpoint ${currentVerifyPage - 1} confirmed. Continue the sequence mapping loops to build local authorization files.`;
+                
+                if (currentVerifyPage === 8) {
+                    noticeBox.innerText = "Notice: All 8 background data security nodes have responded. Click the trigger below to launch the license compilation routine.";
+                    actionBtn.innerText = "GENERATE ACCESS KEY";
+                }
+            } else {
+                // Key Generation Complete Terminal Level
+                document.getElementById("verify-badge-count").innerText = "GATEWAY SYSTEM PASSED";
+                noticeBox.innerText = "Verification complete! Copy the generated key signature and enter it inside the home panel authentication field.";
+                actionBtn.style.display = "none";
+                document.getElementById("verify-final-key-box").style.display = "block";
+                document.getElementById("verify-success-group").style.display = "flex";
+            }
+        }, 2500);
+    }
+
+    function copyGeneratedKey() {
+        let keyText = document.getElementById("verify-final-key-box").innerText;
+        navigator.clipboard.writeText(keyText).then(() => {
+            alert("🔒 VIP Access License Key copied to system buffer successfully!");
+        });
+    }
+
+    // MAIN INJECTOR CONTROLLER INTERFACES
+    function verifyLauncherKey() {
+        let keyEntered = document.getElementById("access-key-input").value.trim();
+        if (keyEntered === "VIP-FAUJI-FIRE-2026") {
+            document.getElementById("screen-login").style.display = "none";
+            document.getElementById("screen-dashboard").style.display = "flex";
+            renderDashboardContext();
+        } else {
+            alert("❌ Activation Denied! Invalid Key parameters for this architecture.");
+        }
+    }
+
+    function renderDashboardContext() {
+        let moduleData = dashboardModules[currentDashboardIdx];
+        document.getElementById("display-page-title").innerText = moduleData.title;
+        document.getElementById("display-page-count").innerText = (currentDashboardIdx + 1) + " / 8";
+        document.getElementById("feature-name-node").innerText = moduleData.name;
+        document.getElementById("feature-desc-node").innerText = moduleData.desc;
+
+        let lockLayer = document.getElementById("page-lock-layer");
+        let injectBtn = document.getElementById("action-inject-toggle");
+
+        // Progression Checking Rule: Must inject previous item before next unlocks
+        let isPageLocked = false;
+        if (currentDashboardIdx > 0 && !injectionProgressArray[currentDashboardIdx - 1]) {
+            isPageLocked = true;
+        }
+
+        if (isPageLocked) {
+            lockLayer.style.display = "flex";
+            injectBtn.style.display = "none";
+        } else {
+            lockLayer.style.display = "none";
+            injectBtn.style.display = "block";
+
+            // Refresh Dynamic Button Layout State
+            if (injectionProgressArray[currentDashboardIdx]) {
+                injectBtn.innerText = "REMOVE INJECTION";
+                injectBtn.className = "btn btn-injected";
+            } else {
+                injectBtn.innerText = "INJECT TARGET COMPONENT";
+                injectBtn.className = "btn btn-inject";
+            }
+        }
+
+        // Limit Check bounds controls visibility
+        document.getElementById("btn-nav-prev").style.visibility = (currentDashboardIdx === 0) ? "hidden" : "visible";
+        document.getElementById("btn-nav-next").style.visibility = (currentDashboardIdx === 7) ? "hidden" : "visible";
+    }
+
+    function changeDashboardPage(val) {
+        let computedTarget = currentDashboardIdx + val;
+        if (computedTarget >= 0 && computedTarget < 8) {
+            currentDashboardIdx = computedTarget;
+            renderDashboardContext();
+        }
+    }
+
+    function toggleModuleState() {
+        let stateActive = injectionProgressArray[currentDashboardIdx];
+        let statusTextNode = document.getElementById("system-status-indicator");
+
+        if (!stateActive) {
+            injectionProgressArray[currentDashboardIdx] = true;
+            statusTextNode.innerText = `ACTIVE INFRASTRUCTURE: MODULE [${currentDashboardIdx + 1}] RUNNING`;
+            if (typeof AndroidBridge !== "undefined") AndroidBridge.executeBackendInjection(currentDashboardIdx);
+        } else {
+            injectionProgressArray[currentDashboardIdx] = false;
+            statusTextNode.innerText = `ACTIVE INFRASTRUCTURE: SYSTEM RESET LAYER [${currentDashboardIdx + 1}]`;
+            if (typeof AndroidBridge !== "undefined") AndroidBridge.executeBackendRemoval(currentDashboardIdx);
+        }
+        renderDashboardContext();
+    }
+</script>
+
+</body>
+  </html>
+  
